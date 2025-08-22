@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Meu Link-in-bio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles.css" />
+    <style>
+      /* fallback caso styles.css não carregue */
+      :root { --bg:#0b0b10; --card:#15161c; --txt:#e8e8f0; --muted:#a8acb9; --accent:#7c5cff; }
+      *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial}
+      .wrap{max-width:680px;margin:48px auto;padding:0 20px}
+      .card{background:var(--card);border:1px solid #20222c;border-radius:20px;padding:28px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+      .profile{display:flex;gap:16px;align-items:center;margin-bottom:20px}
+      .avatar{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #26293a}
+      h1{font-size:28px;margin:0 0 4px;font-weight:800}
+      .bio{color:var(--muted);margin:0}
+      .links{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+      .link{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:14px;border:1px solid #222538;background:#191b24;text-decoration:none;color:var(--txt);font-weight:600;transition:transform .06s ease, background .2s}
+      .link:hover{transform:translateY(-2px);background:#1e2130}
+      .link small{color:var(--muted);font-weight:400}
+      .footer{opacity:.7;margin-top:18px;font-size:12px;text-align:center}
+      .badge{display:inline-block;padding:2px 8px;border-radius:999px;background:#1f2130;border:1px solid #2a2d40;margin-left:6px;font-size:11px}
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <section class="card">
+        <div class="profile">
+          <img id="avatar" class="avatar" alt="Avatar" />
+          <div>
+            <h1 id="name">Seu Nome</h1>
+            <p id="bio" class="bio">Sua bio aqui</p>
+          </div>
+        </div>
+        <div id="links" class="links"></div>
+        <p class="footer">
+          Feito com <span class="badge">Netlify</span> + <span class="badge">Decap CMS</span>
+        </p>
+      </section>
+    </main>
+
+    <script>
+      async function loadLinks(){
+        try{
+          const res = await fetch('./data/links.json', { cache: 'no-store' });
+          const data = await res.json();
+          const name = document.getElementById('name');
+          const bio = document.getElementById('bio');
+          const avatar = document.getElementById('avatar');
+          const list = document.getElementById('links');
+
+          name.textContent = data.profile?.name || 'Seu Nome';
+          bio.textContent = data.profile?.bio || '';
+          avatar.src = data.profile?.avatar || 'https://unavatar.io/github/netlify';
+
+          list.innerHTML = '';
+          (data.links || []).forEach(item => {
+            const a = document.createElement('a');
+            a.className = 'link';
+            a.href = item.url;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.innerHTML = `${item.emoji ? `<span>${item.emoji}</span>` : ''}<span>${item.label}</span>${item.note ? `<small> — ${item.note}</small>`:''}`;
+            list.appendChild(a);
+          });
+        }catch(err){
+          console.error(err);
+          document.getElementById('links').innerHTML = '<div style="opacity:.7">Não foi possível carregar os links.</div>';
+        }
+      }
+      loadLinks();
+    </script>
+  </body>
+</html>
